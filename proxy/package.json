@@ -1,0 +1,6 @@
+{
+  "name": "teacher-copilot-proxy",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Serverless proxy holding your secret Gemini API key for Teacher Copilot"
+}

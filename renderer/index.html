@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:;" />
+  <title>Teacher Copilot</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="dot" id="statusDot"></span>
+        <span class="brand-name">Teacher Copilot</span>
+      </div>
+      <div class="actions">
+        <button id="listenBtn" class="listen-btn" title="Listen to class audio">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+          <span id="listenLabel">Listen</span>
+        </button>
+        <button id="clearBtn" class="icon-btn" title="Clear cards" aria-label="Clear cards">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+        </button>
+        <button id="settingsBtn" class="icon-btn" title="Settings" aria-label="Settings">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+        </button>
+        <button id="quitBtn" class="icon-btn quit-btn" title="Quit app" aria-label="Quit app">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div id="updateBanner" class="update-banner hidden">
+      <span id="updateText">New version available.</span>
+      <button id="updateActionBtn" class="update-btn">Update</button>
+    </div>
+
+    <div id="noticeBanner" class="notice-banner hidden"></div>
+
+    <!-- First-time 3-question onboarding -->
+    <section id="onboardingView" class="onboarding hidden">
+      <div class="onboard-card">
+        <div class="onboard-eyebrow">Quick Setup · 15 sec</div>
+        <h2 class="onboard-title">Tell me about your class</h2>
+        <p class="onboard-sub">I'll remember this so every answer matches your students right away.</p>
+
+        <div class="q-block">
+          <div class="q-label">1. Who are you teaching?</div>
+          <div class="chip-grid" id="levelChips">
+            <button type="button" class="chip" data-value="Primary School">Primary</button>
+            <button type="button" class="chip" data-value="Middle School">Middle School</button>
+            <button type="button" class="chip active" data-value="High School">High School</button>
+            <button type="button" class="chip" data-value="College">College</button>
+          </div>
+        </div>
+
+        <div class="q-block">
+          <label class="q-label" for="onboardSubject">2. Which subject or course?</label>
+          <input id="onboardSubject" class="text-field" type="text" placeholder="e.g. Maths, Physics, English, Coding" />
+        </div>
+
+        <div class="q-block">
+          <div class="q-label">3. How do you like to explain?</div>
+          <div class="chip-stack" id="styleChips">
+            <button type="button" class="chip active" data-value="Everyday analogies">Everyday analogies</button>
+            <button type="button" class="chip" data-value="Step-by-step">Step-by-step</button>
+            <button type="button" class="chip" data-value="Short & exam-focused">Short &amp; exam-focused</button>
+          </div>
+        </div>
+
+        <button id="finishOnboardBtn" class="save-btn onboard-cta">Start Teaching</button>
+      </div>
+    </section>
+
+    <!-- Main live class view -->
+    <div id="mainView" class="main-view">
+      <div class="context-bar">
+        <input id="topicInput" type="text" placeholder="Topic (e.g. Gravity & Orbits)" />
+        <select id="levelSelect" title="Student level">
+          <option value="Primary School">Primary</option>
+          <option value="Middle School">Middle</option>
+          <option value="High School" selected>High School</option>
+          <option value="College">College</option>
+        </select>
+      </div>
+
+      <div id="settingsPanel" class="settings-panel hidden">
+        <div class="settings-section-title">Teaching profile</div>
+        <label>
+          <span>Subject / Course</span>
+          <input id="subjectInput" type="text" placeholder="e.g. Maths" />
+        </label>
+        <label>
+          <span>Explanation Style</span>
+          <select id="styleSelect">
+            <option value="Everyday analogies">Everyday analogies</option>
+            <option value="Step-by-step">Step-by-step</option>
+            <option value="Short & exam-focused">Short &amp; exam-focused</option>
+          </select>
+        </label>
+
+        <div class="settings-divider"></div>
+        <div class="settings-section-title">AI connection</div>
+        <label>
+          <span>Hosted Proxy URL (no key needed)</span>
+          <input id="proxyUrlInput" type="text" placeholder="https://your-app.vercel.app/api/ask" />
+        </label>
+        <label>
+          <span>Invite Code (optional)</span>
+          <input id="accessCodeInput" type="password" placeholder="Optional code" />
+        </label>
+        <label>
+          <span>Or Personal Gemini API Key</span>
+          <input id="apiKeyInput" type="password" placeholder="AIza..." />
+        </label>
+        <label>
+          <span>AI Model</span>
+          <select id="modelSelect">
+            <option value="gemini-3.1-flash-lite">Gemini 3.1 Flash-Lite (Recommended)</option>
+            <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (Budget Tier)</option>
+            <option value="gemini-2.5-flash-lite">Gemini 2.5 Flash-Lite (Legacy)</option>
+          </select>
+        </label>
+        <label class="checkbox-row">
+          <input id="stealthCheckbox" type="checkbox" checked />
+          <span>Hide from screen share &amp; Dock</span>
+        </label>
+        <div class="settings-footer-row">
+          <button id="redoOnboardBtn" class="ghost-btn" type="button">Setup wizard</button>
+          <button id="saveSettingsBtn" class="save-btn" type="button">Save Settings</button>
+        </div>
+        <div id="versionLabel" class="version-label"></div>
+      </div>
+
+      <main id="cardsContainer" class="cards"></main>
+
+      <footer class="composer">
+        <div class="composer-box">
+          <input id="questionInput" type="text" placeholder="Ask a student question..." />
+          <button id="askBtn" class="send-btn" title="Send question" aria-label="Send question">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>
+          </button>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
